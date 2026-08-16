@@ -1,8 +1,8 @@
 class CyrillicCharToLatin {
-    char cyrillicChar;
+    String CyrillInput;
 
-    CyrillicCharToLatin(char str) {
-        cyrillicChar = str;
+    CyrillicCharToLatin(String str) {
+        CyrillInput = str;
     }
 
     private boolean isCyrillic(char c) {
@@ -223,18 +223,33 @@ class CyrillicCharToLatin {
         return res;
     }
 
-    String getLatin() {
+    String getLatin(char ch) {
         String res = "";
-        if(isCyrillic(cyrillicChar)) {
-            if(Character.isUpperCase(cyrillicChar)) {
-                res = toLatinUpper(cyrillicChar);
+        if(isCyrillic(ch)) {
+            if(Character.isUpperCase(ch)) {
+                res = toLatinUpper(ch);
             } else {
-                res = toLatinLower(cyrillicChar);
+                res = toLatinLower(ch);
             }
         } else {
-            res = String.valueOf(cyrillicChar);
+            res = String.valueOf(ch);
         }
         return res;
+    }
+    String makeLatinStr() {
+        char ch;
+        StringBuilder latinStr = new StringBuilder();
+        String result = "";
+        for (int i = 0; i < CyrillInput.length(); i++) {
+            ch = CyrillInput.charAt(i);
+            latinStr.append(getLatin(ch));
+        }
+        result = latinStr.toString();
+        return result;
+    }
+    static String makeEmail(String str) {
+        String tmp = str.replace(' ', '.');
+       return tmp.toLowerCase();
     }
 }
 
@@ -272,30 +287,37 @@ class Flag {
         }
         return res;
     }
+    public static boolean checkFlagNumber(String[] args) {
+        return args != null && args.length > 0;
+    }
 }
 
 class Translit {
     public static void main(String args[]) {
 
-        Flag flag = new Flag(args[0]);
-
-        switch (flag.handleFlag()) {
-            case Flag.translit:
-                StringBuilder latinStr = new StringBuilder();
-                String result = "";
-                for (int i = 0; i < args[1].length(); i++) {
-                    CyrillicCharToLatin ch = new CyrillicCharToLatin(args[1].charAt(i));
-                    latinStr.append(ch.getLatin());
-                }
-                result = latinStr.toString();
-                System.out.println(result);
-                break;
-            case Flag.emailFormat:
-                System.out.println("Nothing Yet");
-                break;
-            default:
-                System.out.println("Error Flag");
-                break;
+        if(Flag.checkFlagNumber(args)) {
+            Flag flag = new Flag(args[0]);
+            switch(flag.handleFlag()) {
+                case Flag.translit:
+                    CyrillicCharToLatin input = new CyrillicCharToLatin(args[1]);
+                    System.out.println(input.makeLatinStr());
+                    break;
+                case Flag.emailFormat:
+                    CyrillicCharToLatin emailInput = new CyrillicCharToLatin(args[1]);
+                    String emailInputStr = "";
+                    emailInputStr = emailInput.makeLatinStr();
+                    System.out.println(CyrillicCharToLatin.makeEmail(emailInputStr));
+                    break;
+                case "error":
+                    System.out.println("Yet");
+                    break;
+                default:
+                    System.out.println("Error Flag");
+                    break;
+            }
+        } else {
+            System.out.println("Er1ror flag");
+            return;
         }
     }
 }
