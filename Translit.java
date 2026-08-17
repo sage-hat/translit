@@ -252,7 +252,7 @@ class CyrillicCharToLatin {
        return tmp.toLowerCase();
     }
 }
-
+/*
 class Flag {
     public static final String translit = "-t";
     public static final String emailFormat = "-email";
@@ -262,11 +262,11 @@ class Flag {
         inputFlag = f;
     }
 
-    private boolean isCorrectFlag() {
-        switch (inputFlag) {
+    private boolean iscorrectflag() {
+        switch (inputflag) {
             case translit: 
                 return true;
-            case emailFormat:
+            case emailformat:
                 return true;
             default:
                 return false;
@@ -291,10 +291,104 @@ class Flag {
         return args != null && args.length > 0;
     }
 }
+*/
+class EmptyArgumentsException extends Exception {
+    public EmptyArgumentsException(String message) {
+        super(message);
+    }
+}
+
+class InvalidFlagException extends Exception {
+    public InvalidFlagException(String message) {
+        super(message);
+    }
+}
+
+class MissingInputString extends Exception {
+    public MissingInputString(String message) {
+        super(message);
+    }
+}
+
+class InputChecker {
+    public static final String translit = "-t";
+    public static final String emailFormat = "-email";
+
+    static void checkArgumentsNumber(String[] args) throws EmptyArgumentsException {
+        if (args == null || args.length == 0) {
+            throw new EmptyArgumentsException("No arguments");
+        }
+    }
+    static boolean haveInputString(String[] args) {
+        return args.length == 2;
+    }
+
+    private static boolean isCorrectFlag(String arg) {
+        switch (arg) {
+            case translit:
+                return true;
+            case emailFormat:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    static String checkFlag(String[] args) throws InvalidFlagException, MissingInputString {
+        String res = "";
+        if(isCorrectFlag(args[0])) {
+            if(args[0].equals(translit)) {
+                if(haveInputString(args)) {
+                    res  = translit;
+                } else {
+                    throw new MissingInputString("No Input String");
+                }
+            }
+            if(args[0].equals(emailFormat)) {
+                if(haveInputString(args)) {
+                    res  = emailFormat;
+                } else {
+                    throw new MissingInputString("No Input String");
+                }
+            }
+        } else {
+            throw new InvalidFlagException("Invalid flag " + args[0]);
+        }
+        return res;
+    }
+}
+
+class Dispatcher {
+    private String[] argsInput;
+    Dispatcher(String[] args) {
+        argsInput = args;
+    }
+
+    public void run() {
+        try {
+            InputChecker.checkArgumentsNumber(argsInput);
+            InputChecker.checkFlag(argsInput);
+
+        } catch (EmptyArgumentsException error) {
+            System.err.println(error.getMessage());
+            return;
+        } catch (InvalidFlagException error) {
+            System.err.println(error.getMessage());
+        } catch (MissingInputString error) {
+            System.err.println(error.getMessage());
+        }
+    }
+
+
+}
 
 class Translit {
     public static void main(String args[]) {
 
+        Dispatcher dispatcher = new Dispatcher(args);
+        dispatcher.run();
+
+        /*
         if(Flag.checkFlagNumber(args)) {
             Flag flag = new Flag(args[0]);
             switch(flag.handleFlag()) {
@@ -319,6 +413,7 @@ class Translit {
             System.out.println("Er1ror flag");
             return;
         }
+        */
     }
 }
 
