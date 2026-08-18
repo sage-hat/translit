@@ -1,8 +1,7 @@
 enum FlagCode {
     TRANSIT,
     EMAIL,
-    HELP,
-    NONE
+    HELP
 }
 
 class EmptyArgumentsException extends Exception {
@@ -51,7 +50,7 @@ class InputChecker {
     }
 
     static FlagCode checkFlag(String[] args) throws InvalidFlagException, MissingInputString {
-        FlagCode res = FlagCode.NONE;
+        FlagCode res = null;
         if(isCorrectFlag(args[0])) {
             if(args[0].equals(translit)) {
                 if(haveInputString(args)) {
@@ -80,7 +79,7 @@ class InputChecker {
 class Latin {
     private String input;
 
-    public void setInputStr(String str) {
+    Latin(String str) {
         input = str;
     }
 
@@ -332,7 +331,7 @@ class Latin {
 class Email {
     private String input = "";
 
-    public void setInputStr(String str) {
+    Email(String str) {
         input = str;
     }
     public String getFormatStr() {
@@ -365,7 +364,7 @@ class Dispatcher {
     }
 
     public void run() {
-        FlagCode flagCode = FlagCode.NONE;
+        FlagCode flagCode = null;
         try {
             InputChecker.checkArgumentsNumber(argsInput);
             flagCode = InputChecker.checkFlag(argsInput);
@@ -380,23 +379,16 @@ class Dispatcher {
 
         switch (flagCode) {
             case TRANSIT:
-                Latin input = new Latin();
-                input.setInputStr(argsInput[1]);
+                Latin input = new Latin(argsInput[1]);
                 System.out.println(input.getTranslit());
                 break;
             case EMAIL:
-                String tmp = "";
-                Latin inputLatin = new Latin();
-                Email inputEmail = new Email();
-                inputLatin.setInputStr(argsInput[1]);
-                tmp = inputLatin.getTranslit();
-                inputEmail.setInputStr(tmp);
+                Latin inputLatin = new Latin(argsInput[1]);
+                Email inputEmail = new Email(inputLatin.getTranslit());
                 System.out.println(inputEmail.getFormatStr());
                 break;
             case HELP:
                 HelpMessage.printHelp();
-                break;
-            default:
                 break;
         }
     }
