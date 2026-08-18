@@ -17,7 +17,7 @@
 
 ```bash
 # Клонируйте репозиторий
-git clone git clone https://github.com/sage-hat/translit
+git clone https://github.com/sage-hat/translit
 
 # Скомпилируйте
 javac Translit.java
