@@ -1,8 +1,80 @@
-class CyrillicCharToLatin {
-    String CyrillInput;
+enum FlagCode {
+    TRANSIT,
+    EMAIL,
+    NONE
+}
 
-    CyrillicCharToLatin(String str) {
-        CyrillInput = str;
+class EmptyArgumentsException extends Exception {
+    public EmptyArgumentsException(String message) {
+        super(message);
+    }
+}
+
+class InvalidFlagException extends Exception {
+    public InvalidFlagException(String message) {
+        super(message);
+    }
+}
+
+class MissingInputString extends Exception {
+    public MissingInputString(String message) {
+        super(message);
+    }
+}
+
+class InputChecker {
+    private static final String translit = "-t";
+    private static final String emailFormat = "-email";
+
+    static void checkArgumentsNumber(String[] args) throws EmptyArgumentsException {
+        if (args == null || args.length == 0) {
+            throw new EmptyArgumentsException("No arguments");
+        }
+    }
+    static boolean haveInputString(String[] args) {
+        return args.length == 2;
+    }
+
+    private static boolean isCorrectFlag(String arg) {
+        switch (arg) {
+            case translit:
+                return true;
+            case emailFormat:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    static FlagCode checkFlag(String[] args) throws InvalidFlagException, MissingInputString {
+        FlagCode res = FlagCode.NONE;
+        if(isCorrectFlag(args[0])) {
+            if(args[0].equals(translit)) {
+                if(haveInputString(args)) {
+                    res  = FlagCode.TRANSIT;
+                } else {
+                    throw new MissingInputString("No Input String");
+                }
+            }
+            if(args[0].equals(emailFormat)) {
+                if(haveInputString(args)) {
+                    res  = FlagCode.EMAIL;
+                } else {
+                    throw new MissingInputString("No Input String");
+                }
+            }
+        } else {
+            throw new InvalidFlagException("Invalid flag " + args[0]);
+        }
+        return res;
+    }
+}
+
+class Latin {
+    private String input;
+
+    public void setInputStr(String str) {
+        input = str;
     }
 
     private boolean isCyrillic(char c) {
@@ -223,7 +295,7 @@ class CyrillicCharToLatin {
         return res;
     }
 
-    String getLatin(char ch) {
+    private String getLatinChar(char ch) {
         String res = "";
         if(isCyrillic(ch)) {
             if(Character.isUpperCase(ch)) {
@@ -236,125 +308,29 @@ class CyrillicCharToLatin {
         }
         return res;
     }
-    String makeLatinStr() {
+
+    public String getTranslit() {
         char ch;
         StringBuilder latinStr = new StringBuilder();
-        String result = "";
-        for (int i = 0; i < CyrillInput.length(); i++) {
-            ch = CyrillInput.charAt(i);
-            latinStr.append(getLatin(ch));
-        }
-        result = latinStr.toString();
-        return result;
-    }
-    static String makeEmail(String str) {
-        String tmp = str.replace(' ', '.');
-       return tmp.toLowerCase();
-    }
-}
-/*
-class Flag {
-    public static final String translit = "-t";
-    public static final String emailFormat = "-email";
-
-    String inputFlag;
-    Flag(String f) {
-        inputFlag = f;
-    }
-
-    private boolean iscorrectflag() {
-        switch (inputflag) {
-            case translit: 
-                return true;
-            case emailformat:
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    public String handleFlag() {
         String res = "";
-        if(isCorrectFlag()) {
-            if(inputFlag.equals(translit)) {
-                res  = translit;
-            }
-            if(inputFlag.equals(emailFormat)) {
-                res  = emailFormat;
-            }
-        } else {
-            res  = "error";
+        for (int i = 0; i < input.length(); i++) {
+            ch = input.charAt(i);
+            latinStr.append(getLatinChar(ch));
         }
+        res = latinStr.toString();
         return res;
     }
-    public static boolean checkFlagNumber(String[] args) {
-        return args != null && args.length > 0;
-    }
-}
-*/
-class EmptyArgumentsException extends Exception {
-    public EmptyArgumentsException(String message) {
-        super(message);
-    }
 }
 
-class InvalidFlagException extends Exception {
-    public InvalidFlagException(String message) {
-        super(message);
-    }
-}
+class Email {
+    private String input = "";
 
-class MissingInputString extends Exception {
-    public MissingInputString(String message) {
-        super(message);
+    public void setInputStr(String str) {
+        input = str;
     }
-}
-
-class InputChecker {
-    public static final String translit = "-t";
-    public static final String emailFormat = "-email";
-
-    static void checkArgumentsNumber(String[] args) throws EmptyArgumentsException {
-        if (args == null || args.length == 0) {
-            throw new EmptyArgumentsException("No arguments");
-        }
-    }
-    static boolean haveInputString(String[] args) {
-        return args.length == 2;
-    }
-
-    private static boolean isCorrectFlag(String arg) {
-        switch (arg) {
-            case translit:
-                return true;
-            case emailFormat:
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    static String checkFlag(String[] args) throws InvalidFlagException, MissingInputString {
-        String res = "";
-        if(isCorrectFlag(args[0])) {
-            if(args[0].equals(translit)) {
-                if(haveInputString(args)) {
-                    res  = translit;
-                } else {
-                    throw new MissingInputString("No Input String");
-                }
-            }
-            if(args[0].equals(emailFormat)) {
-                if(haveInputString(args)) {
-                    res  = emailFormat;
-                } else {
-                    throw new MissingInputString("No Input String");
-                }
-            }
-        } else {
-            throw new InvalidFlagException("Invalid flag " + args[0]);
-        }
-        return res;
+    public String getFormatStr() {
+        String tmp = input.replace(' ', '.');
+        return tmp.toLowerCase();
     }
 }
 
@@ -365,10 +341,10 @@ class Dispatcher {
     }
 
     public void run() {
+        FlagCode flagCode = FlagCode.NONE;
         try {
             InputChecker.checkArgumentsNumber(argsInput);
-            InputChecker.checkFlag(argsInput);
-
+            flagCode = InputChecker.checkFlag(argsInput);
         } catch (EmptyArgumentsException error) {
             System.err.println(error.getMessage());
             return;
@@ -377,43 +353,32 @@ class Dispatcher {
         } catch (MissingInputString error) {
             System.err.println(error.getMessage());
         }
+
+        switch (flagCode) {
+            case TRANSIT:
+                Latin input = new Latin();
+                input.setInputStr(argsInput[1]);
+                System.out.println(input.getTranslit());
+                break;
+            case EMAIL:
+                String tmp = "";
+                Latin inputLatin = new Latin();
+                Email inputEmail = new Email();
+                inputLatin.setInputStr(argsInput[1]);
+                tmp = inputLatin.getTranslit();
+                inputEmail.setInputStr(tmp);
+                System.out.println(inputEmail.getFormatStr());
+                break;
+            default:
+                break;
+        }
     }
-
-
 }
 
 class Translit {
     public static void main(String args[]) {
-
         Dispatcher dispatcher = new Dispatcher(args);
         dispatcher.run();
-
-        /*
-        if(Flag.checkFlagNumber(args)) {
-            Flag flag = new Flag(args[0]);
-            switch(flag.handleFlag()) {
-                case Flag.translit:
-                    CyrillicCharToLatin input = new CyrillicCharToLatin(args[1]);
-                    System.out.println(input.makeLatinStr());
-                    break;
-                case Flag.emailFormat:
-                    CyrillicCharToLatin emailInput = new CyrillicCharToLatin(args[1]);
-                    String emailInputStr = "";
-                    emailInputStr = emailInput.makeLatinStr();
-                    System.out.println(CyrillicCharToLatin.makeEmail(emailInputStr));
-                    break;
-                case "error":
-                    System.out.println("Yet");
-                    break;
-                default:
-                    System.out.println("Error Flag");
-                    break;
-            }
-        } else {
-            System.out.println("Er1ror flag");
-            return;
-        }
-        */
     }
 }
 
