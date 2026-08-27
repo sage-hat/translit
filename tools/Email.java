@@ -1,9 +1,9 @@
 package tools;
 
-publi class Email {
+public class Email {
     private String input = "";
 
-    Email(String str) {
+    public Email(String str) {
         input = str;
     }
     public String getFormatStr() {

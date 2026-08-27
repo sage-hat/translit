@@ -1,5 +1,6 @@
-packeage dispatcher;
+package dispatcher;
 
+import java.util.Objects;
 import cyrillic.*;
 import tools.*;
 
@@ -9,25 +10,25 @@ enum FlagCode {
     HELP
 }
 
-private class EmptyArgumentsException extends Exception {
+class EmptyArgumentsException extends Exception {
     public EmptyArgumentsException(String message) {
         super(message);
     }
 }
 
-private class InvalidFlagException extends Exception {
+class InvalidFlagException extends Exception {
     public InvalidFlagException(String message) {
         super(message);
     }
 }
 
-private class MissingInputString extends Exception {
+class MissingInputString extends Exception {
     public MissingInputString(String message) {
         super(message);
     }
 }
 
-private class InputChecker {
+class InputChecker {
     private static final String translit = "-t";
     private static final String emailFormat = "-email";
     private static final String help = "-help";
@@ -81,7 +82,7 @@ private class InputChecker {
     }
 }
 
-private class HelpMessage {
+class HelpMessage {
     public static void printHelp() {
         System.out.println("\nThis program allows converting Cyrillic to Latin script using transliteration.");
         System.out.println("This program does not follow any specific transliteration system.");
@@ -98,9 +99,9 @@ private class HelpMessage {
     }
 }
 
-publi class Dispatcher {
+public class Dispatcher {
     private String[] argsInput;
-    Dispatcher(String[] args) {
+    public Dispatcher(String[] args) {
         argsInput = args;
     }
 
