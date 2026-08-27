@@ -83,13 +83,13 @@ class Latin {
         input = str;
     }
 
-    private boolean isCyrillic(char c) {
+    private boolean isCyrillic(int c) {
         return  (c >= 'А' && c <= 'Я') ||
                 (c >= 'а' && c <= 'я') ||
                 (c == 'Ё') || (c == 'ё');
     }
 
-    private String toLatinUpper(char ch) {
+    private String toLatinUpper(int ch) {
         String res = "";
         switch (ch) {
             case 'А':
@@ -195,7 +195,7 @@ class Latin {
         return res;
     }
 
-    private String toLatinLower(char ch) {
+    private String toLatinLower(int ch) {
         String res = "";
         switch (ch) {
             case 'а':
@@ -301,7 +301,7 @@ class Latin {
         return res;
     }
 
-    private String getLatinChar(char ch) {
+    private String getLatinChar(int ch) {
         String res = "";
         if(isCyrillic(ch)) {
             if(Character.isUpperCase(ch)) {
@@ -310,18 +310,19 @@ class Latin {
                 res = toLatinLower(ch);
             }
         } else {
-            res = String.valueOf(ch);
+            res = Character.toString(ch);
         }
         return res;
     }
 
     public String getTranslit() {
-        char ch;
+        int ch;
         StringBuilder latinStr = new StringBuilder();
         String res = "";
-        for (int i = 0; i < input.length(); i++) {
-            ch = input.charAt(i);
+        for (int i = 0; i < input.length();) {
+            ch = input.codePointAt(i);
             latinStr.append(getLatinChar(ch));
+            i += Character.charCount(ch);
         }
         res = latinStr.toString();
         return res;
